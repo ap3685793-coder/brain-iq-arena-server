@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brain IQ Arena — Neon Brain Training</title>
+<meta name="theme-color" content="#080b18">
+<meta name="description" content="Train logic, memory and mental speed with Brain IQ Arena.">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#11182d;--panel2:#17213b;--ink:#f2f5ff;--muted:#9ba9c9;--line:#273657;--cyan:#46eaff;--purple:#9b72ff;--pink:#ff5bc8;--good:#39e6a5;--bad:#ff6488;--shadow:0 0 24px #46eaff22;--radius:18px}
+*{box-sizing:border-box}html{min-height:100%;scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 10% 0%,#19254a 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#251344 0,transparent 35%),var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#5270a322 1px,transparent 1px),linear-gradient(90deg,#5270a322 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+main{position:relative;z-index:1;width:min(100%,620px);margin:0 auto;padding:22px 16px 112px}h1{font-size:clamp(2rem,8vw,3rem);line-height:1.04;letter-spacing:-.045em;margin:12px 0 8px;font-weight:900;background:linear-gradient(100deg,#fff 15%,var(--cyan) 55%,#c5a5ff 95%);background-clip:text;color:transparent}h2{font-size:1.05rem;letter-spacing:.02em;margin:24px 0 12px}p{line-height:1.55;margin:0 0 12px}.mute{color:var(--muted)}
+.card{background:linear-gradient(145deg,#17223d,#10172b);border:1px solid #34476e;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow),inset 0 1px #ffffff0c}.hero{position:relative;overflow:hidden;padding:19px;border:1px solid #3a5685;border-radius:22px;background:linear-gradient(120deg,#132844,#21163f 75%);box-shadow:0 12px 34px #0005}.hero:after{content:"✦";position:absolute;right:17px;top:8px;font-size:4.4rem;color:#8beeff18;transform:rotate(15deg)}.eyebrow{font-size:.72rem;font-weight:900;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}.hero p{max-width:390px;color:#c3cee6}.profileline{display:flex;gap:12px;align-items:center;margin-top:16px}.avatar{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#1bdae9,#8b63ff);color:#08101f;font-size:1.35rem;font-weight:900}.profilemeta{flex:1;min-width:0}.profilemeta b{display:block}.profilemeta small{color:var(--muted)}.xpbar{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin-top:7px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:99px;transition:width .5s ease}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}.go{border:1px solid #72efff66;border-radius:13px;padding:12px 17px;font-weight:850;background:linear-gradient(110deg,#1abbd0,#8064f5);color:#07101f;box-shadow:0 5px 18px #32cce833;margin:5px 8px 5px 0;transition:transform .16s,filter .16s}.go:hover,.mode:hover{filter:brightness(1.12);transform:translateY(-2px)}.go:active{transform:scale(.98)}.go.alt{background:#17223b;color:var(--ink);border-color:#34476e;box-shadow:none}.mode{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:linear-gradient(115deg,#141e36,#10172b);border:1px solid #2d4168;border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:0 7px 20px #0002;transition:transform .16s,border-color .16s}.mode:hover{border-color:var(--cyan)}.mode .ic{font-size:1.55rem;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#203b5d,#30204e);border:1px solid #5273a4;flex:none}.mode b{display:block;font-size:1rem;margin-bottom:3px}.mode span.s{color:var(--muted);font-size:.83rem}.tag{font-size:.66rem;font-weight:900;letter-spacing:.08em;border:1px solid #4c638b;border-radius:99px;padding:5px 8px;margin-left:auto;color:var(--cyan);flex:none}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;margin-bottom:12px;color:var(--muted);font-size:.88rem}.bar{height:9px;border:1px solid #34476e;border-radius:99px;background:#0b1224;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transform-origin:left;transition:transform 1s linear}.q{font-size:1.28rem;font-weight:800;line-height:1.35;margin:0 0 17px}.q small{display:block;font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}.opts{display:grid;gap:10px}.opt{text-align:left;background:#17223b;border:1px solid #354a70;border-radius:13px;padding:13px 15px;font-weight:700;font-size:1rem;min-height:50px;transition:background .15s,border-color .15s,transform .15s}.opt:hover{border-color:var(--cyan);transform:translateX(3px)}.opt.right{background:#10523f;border-color:var(--good);color:#dffff4}.opt.wrong{background:#5a2037;border-color:var(--bad);color:#ffe7ef}.note{min-height:42px;margin:12px 0 0;font-weight:650}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:14px auto}.tile{aspect-ratio:1;border:1px solid #4a638e;border-radius:13px;background:linear-gradient(145deg,#1d2b4a,#121a30);box-shadow:inset 0 1px #ffffff12;transition:background .16s,transform .16s,box-shadow .16s}.tile.lit{background:linear-gradient(135deg,#32e6ed,#8b70ff);box-shadow:0 0 20px #42e7ff77;transform:scale(.96)}.tile.bad{background:var(--bad)}.big{font-size:4rem;font-weight:900;line-height:1;margin:6px 0 12px;color:var(--cyan);text-shadow:0 0 24px #46eaff44}.stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.stats div{flex:1;min-width:110px;border:1px solid #304568;border-radius:13px;padding:11px;background:#0e172a}.stats b{display:block;font-size:1.25rem;color:#fff;margin-top:3px}.row{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}.row b.rk{width:28px;color:var(--cyan)}.row span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row b:last-child{color:var(--cyan)}input[type=text]{width:100%;border:1px solid #40577f;border-radius:11px;padding:12px;background:#0d1528;margin:6px 0 8px}nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0c1325ed;backdrop-filter:blur(16px);border-top:1px solid #2b3d60}nav button{flex:1;max-width:145px;border:1px solid #34476e;border-radius:11px;background:#131e35;padding:10px 4px;font-weight:800;font-size:.72rem;color:var(--muted)}nav button.cur{background:linear-gradient(110deg,#1abbd0,#8064f5);border-color:#7cefff;color:#07101f}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #385477;background:#14233a;border-radius:99px;padding:6px 10px;font-size:.75rem;color:var(--cyan);font-weight:800}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.settingrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.switch{border:1px solid #4b638b;border-radius:99px;background:#263754;padding:7px 12px;font-weight:800}.switch.on{background:#0b6655;color:#cffff0;border-color:#3ae6ad}.empty{padding:18px;border:1px dashed #3c5279;border-radius:14px;color:var(--muted);text-align:center}.pop{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@keyframes glow{0%,100%{box-shadow:0 0 14px #46eaff16}50%{box-shadow:0 0 24px #46eaff32}}.hero{animation:glow 4s ease-in-out infinite}@media(max-width:380px){main{padding-left:12px;padding-right:12px}.mode{gap:9px;padding:11px}.mode .ic{width:42px;height:42px}.tag{padding:4px 6px;font-size:.59rem}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.mp-card{background:linear-gradient(145deg,#17223d,#10172b);border:1px solid #3b5480;border-radius:18px;padding:16px;margin:12px 0}
+.mp-status{font-weight:800;color:var(--good);margin:8px 0}
+.mp-input{width:100%;border:1px solid #40577f;border-radius:11px;padding:12px;background:#0d1528;margin:6px 0 8px}
+.mp-question{font-size:1.2rem;font-weight:850;line-height:1.4;margin:16px 0}
+.mp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mp-actions button{flex:1;min-width:130px}
+.mp-score{display:flex;justify-content:space-between;gap:10px;background:#0d1528;border:1px solid #304568;border-radius:12px;padding:12px;margin:10px 0}
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><button data-go="home">⌂ Home</button><button data-go="profile">👤 Profile</button><button data-go="prog">◫ Progress</button><button data-go="board">🏆 Scores</button><button data-go="multi">⚔ Battle</button><button data-go="settings">⚙ Settings</button></nav>
+<script>
+var app=document.getElementById("app"),tm=null,unsub=null,cgPlaying=false;
+// Add the 32-byte Base64 encryption key from your CrazyGames Leaderboard settings.
+// Keep the placeholder until the game has an enabled leaderboard.
+var CG_LEADERBOARD_KEY="PASTE_CRAZYGAMES_ENCRYPTION_KEY_HERE";
+var CG_LEADERBOARD_ENABLED=CG_LEADERBOARD_KEY!=="PASTE_CRAZYGAMES_ENCRYPTION_KEY_HERE";
+var cgReady=(async function(){
+  try{
+    if(window.CrazyGames&&window.CrazyGames.SDK){
+      await window.CrazyGames.SDK.init();
+      cgInitialized=true;
+      migrateLegacySave();
+      return true;
+    }
+  }catch(e){console.warn("CrazyGames SDK init failed:",e)}
+  return false;
+})();
+function cgStart(){
+  cgReady.then(function(ok){
+    if(ok&&!cgPlaying){
+      try{window.CrazyGames.SDK.game.gameplayStart();cgPlaying=true}catch(e){console.warn(e)}
+    }
+  });
+}
+function cgStop(){
+  if(cgPlaying&&window.CrazyGames&&window.CrazyGames.SDK){
+    try{window.CrazyGames.SDK.game.gameplayStop()}catch(e){console.warn(e)}
+  }
+  cgPlaying=false;
+}
+var Q=[
+{t:"Number pattern",q:"2, 4, 8, 16, ?",o:["24","30","32","36"],a:2,e:"Each number doubles."},
+{t:"Odd one out",q:"Apple, Banana, Carrot, Mango. Which does not belong?",o:["Apple","Banana","Carrot","Mango"],a:2,e:"Carrot is a vegetable, the rest are fruits."},
+{t:"Number pattern",q:"1, 1, 2, 3, 5, 8, ?",o:["11","12","13","15"],a:2,e:"Add the last two: 5 + 8 = 13."},
+{t:"Logic",q:"Rahim is taller than Karim. Karim is taller than Salma. Who is shortest?",o:["Rahim","Karim","Salma","Cannot tell"],a:2,e:"Rahim > Karim > Salma."},
+{t:"Letter pattern",q:"A, C, F, J, ?",o:["M","N","O","P"],a:2,e:"Gaps grow +2, +3, +4, +5. J + 5 = O."},
+{t:"Number pattern",q:"7, 10, 9, 12, 11, ?",o:["13","14","15","16"],a:1,e:"The pattern is +3, −1, repeating."},
+{t:"Riddle",q:"A pen and a notebook cost ₹110. The pen costs ₹100 more than the notebook. Notebook price?",o:["₹10","₹5","₹15","₹1"],a:1,e:"Notebook ₹5, pen ₹105."},
+{t:"Logic",q:"All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops Lazzies?",o:["Yes","No","Not enough information"],a:0,e:"Bloops sit inside Razzies, inside Lazzies."},
+{t:"Number pattern",q:"3, 6, 11, 18, 27, ?",o:["36","38","40","45"],a:1,e:"Gaps are 3, 5, 7, 9, then 11. 27 + 11 = 38."},
+{t:"Odd one out",q:"16, 25, 36, 48, 49. Which does not belong?",o:["16","25","48","49"],a:2,e:"The others are perfect squares."},
+{t:"Rule finder",q:"If 3 → 18, 4 → 32 and 5 → 50, then 6 → ?",o:["60","66","72","78"],a:2,e:"The rule is n × n × 2, so 72."},
+{t:"Riddle",q:"5 machines make 5 toys in 5 minutes. How long for 100 machines to make 100 toys?",o:["100 min","20 min","5 min","1 min"],a:2,e:"Each machine makes 1 toy in 5 minutes."}
+];
+var GAMES={iq:{n:"Logic Challenge",i:"🧩",s:"12 logic puzzles",on:0},mem:{n:"Memory Core",i:"🔲",s:"50 levels, the grid grows as you climb",on:0},math:{n:"Speed Math",i:"⚡",s:"45 seconds, as many as you can",on:0},daily:{n:"Daily Challenge",i:"🌍",s:"8 new puzzles each day",on:0},mathon:{n:"Daily Speed Math",i:"🏁",s:"45-second math challenge",on:0}};
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;if(cls&&cls.indexOf("pop")===-1&&tag!=="button")e.classList.add("pop");return e}
+var cgInitialized=false;
+function saveStore(){
+  if(!cgInitialized)return null;
+  var sdk=window.CrazyGames&&window.CrazyGames.SDK;
+  return sdk&&sdk.data&&typeof sdk.data.getItem==="function"&&typeof sdk.data.setItem==="function"?sdk.data:null;
+}
+function store(k,v){
+  var key="bia_"+k, raw, data=saveStore();
+  try{
+    if(v===undefined){
+      // Prefer the CrazyGames Data Module after SDK initialization.
+      if(data){
+        try{
+          raw=data.getItem(key);
+          if(raw!==null&&raw!==undefined)return JSON.parse(raw);
+        }catch(e){console.warn("Cloud read unavailable; using local save:",e)}
+      }
+      raw=localStorage.getItem(key);
+      if(raw===null)raw=localStorage.getItem(k); // migrate older Phase 1/2 key
+      return raw===null?null:JSON.parse(raw);
+    }
+    // Always commit locally first so a cloud-module issue cannot lose the edit.
+    raw=JSON.stringify(v);
+    localStorage.setItem(key,raw);
+    if(data){
+      try{data.setItem(key,raw)}catch(e){console.warn("Cloud save unavailable; local save kept:",e)}
+    }
+    return v;
+  }catch(e){console.warn("Save error:",e);return null}
+}
+function migrateLegacySave(){
+  try{
+    var data=saveStore();if(!data)return;
+    ["hist","profile","soundOn"].forEach(function(k){
+      var key="bia_"+k;
+      if(data.getItem(key)===null){
+        var old=localStorage.getItem(key);
+        if(old===null)old=localStorage.getItem(k);
+        if(old!==null)data.setItem(key,old);
+      }
+    });
+  }catch(e){console.warn("Save migration failed:",e)}
+}
+async function submitDailyGlobalScore(score){
+  if(!CG_LEADERBOARD_ENABLED)return {ok:false,reason:"not-configured"};
+  try{
+    await cgReady;
+    if(!window.CrazyGames||!window.CrazyGames.SDK||!window.CrazyGames.SDK.user||!window.CrazyGames.SDK.user.submitScore)throw new Error("Leaderboard SDK unavailable");
+    var iv=window.crypto.getRandomValues(new Uint8Array(12));
+    var keyBytes=Uint8Array.from(atob(CG_LEADERBOARD_KEY),function(c){return c.charCodeAt(0)});
+    var cryptoKey=await window.crypto.subtle.importKey("raw",keyBytes,{name:"AES-GCM",iv:iv},false,["encrypt"]);
+    var encrypted=await window.crypto.subtle.encrypt({name:"AES-GCM",iv:iv},cryptoKey,new TextEncoder().encode(String(Math.round(score))));
+    var combined=new Uint8Array(iv.length+encrypted.byteLength);combined.set(iv);combined.set(new Uint8Array(encrypted),iv.length);
+    var encryptedScore=btoa(String.fromCharCode.apply(null,combined));
+    await window.CrazyGames.SDK.user.submitScore({encryptedScore:encryptedScore,score:Math.round(score)});
+    return {ok:true};
+  }catch(e){console.warn("Global leaderboard submission failed:",e);return {ok:false,reason:"submit-failed"}}
+}
+function clear(){clearInterval(tm);if(unsub){unsub();unsub=null}app.innerHTML=""}
+function nav(c){
+// Phase 4 Multiplayer — real-time 1v1 room flow.
+// Configure this URL to your deployed Render Socket.IO server.
+var MULTIPLAYER_SERVER_URL = "https://brain-iq-arena-server-1.onrender.com";
+var mpSocket = null, mpRoom = "", mpRole = "", mpState = "idle";
+var mpQuestions = [
+  {q:"What is 7 × 8?",o:["54","56","64","58"],a:1},
+  {q:"Complete the pattern: 3, 6, 12, 24, ?",o:["36","42","48","52"],a:2},
+  {q:"Which is the odd one out?",o:["Triangle","Square","Circle","Cube"],a:3},
+  {q:"If 15 + 9 = 24, then 24 − 7 = ?",o:["15","16","17","18"],a:2},
+  {q:"How many sides does a hexagon have?",o:["5","6","7","8"],a:1}
+];
+var mpCurrent = 0, mpMyScore = 0, mpOpponentScore = 0, mpAnswered = false, mpTimer = null, mpSeconds = 30;
+
+function multiplayerPage(){
+  cgStop(); app.innerHTML="";
+  app.appendChild(h("div","eyebrow","ONLINE ARENA"));
+  app.appendChild(h("h1","","Live 1v1 Battle"));
+  app.appendChild(h("p","mute","Create a private room or join a friend using a room code."));
+  var status=h("p","mp-status","Not connected");
+  var card=h("section","mp-card");
+  card.appendChild(h("h2","","Private Room"));
+  var name=h("input","mp-input"); name.type="text"; name.placeholder="Player name"; name.maxLength=16; name.value=(profile().name||"Player");
+  card.appendChild(name);
+  var code=h("input","mp-input"); code.type="text"; code.placeholder="Room code (e.g. BRAIN123)"; code.maxLength=20; code.value="";
+  card.appendChild(code);
+  var actions=h("div","mp-actions");
+  var create=h("button","go","Create / Join Room");
+  var leave=h("button","go alt","Disconnect");
+  actions.appendChild(create); actions.appendChild(leave); card.appendChild(actions);
+  var msg=h("p","note","Both players should enter the same room code.");
+  var battle=h("section","mp-card"); battle.style.display="none";
+  var score=h("div","mp-score",""); battle.appendChild(score);
+  var timer=h("p","mute",""); battle.appendChild(timer);
+  var question=h("div","mp-question","Waiting for opponent…"); battle.appendChild(question);
+  var opts=h("div","opts"); battle.appendChild(opts);
+  var resultBox=h("div","note",""); battle.appendChild(resultBox);
+  app.appendChild(status); app.appendChild(card); app.appendChild(battle);
+
+  function paintScore(){score.textContent="You: "+mpMyScore+"   •   Opponent: "+mpOpponentScore;}
+  function connect(){
+    if(mpSocket && mpSocket.connected) return;
+    status.textContent="Connecting to game server…";
+    mpSocket=io(MULTIPLAYER_SERVER_URL,{transports:["websocket","polling"],timeout:15000});
+    mpSocket.on("connect",function(){status.textContent="Connected to Arena server";});
+    mpSocket.on("connect_error",function(e){status.textContent="Connection error: "+(e.message||"unknown");});
+    mpSocket.on("disconnect",function(){status.textContent="Disconnected from server";});
+    mpSocket.on("room-joined",function(data){
+      mpRoom=typeof data==="string"?data:(data.roomCode||"");
+      msg.textContent="Joined room "+mpRoom+". Waiting for another player…";
+    });
+    mpSocket.on("player-joined",function(){msg.textContent="Opponent joined! Host can start the match.";});
+    mpSocket.on("room-full",function(){msg.textContent="This room already has two players.";});
+    mpSocket.on("match-start",function(data){beginMatch(data);});
+    mpSocket.on("match-question",function(data){showQuestion(data);});
+    mpSocket.on("match-score",function(data){mpOpponentScore=data.opponentScore||0;paintScore();});
+    mpSocket.on("match-ended",function(data){finishMatch(data);});
+    mpSocket.on("opponent-left",function(){msg.textContent="Opponent disconnected.";});
+  }
+  create.onclick=function(){
+    var room=code.value.trim().toUpperCase();
+    if(!/^[A-Z0-9-]{3,20}$/.test(room)){msg.textContent="Use 3–20 letters, numbers or hyphens.";return;}
+    connect();
+    var wait=setInterval(function(){
+      if(mpSocket&&mpSocket.connected){clearInterval(wait);mpSocket.emit("join-room",room);mpRoom=room;}
+    },150);
+    setTimeout(function(){clearInterval(wait);},10000);
+    msg.textContent="Joining "+room+"…";
+  };
+  leave.onclick=function(){if(mpSocket){mpSocket.disconnect();mpSocket=null;}mpRoom="";status.textContent="Disconnected";msg.textContent="You left the room.";battle.style.display="none";};
+  function beginMatch(data){
+    mpState="playing";mpCurrent=0;mpMyScore=0;mpOpponentScore=0;mpSeconds=30;
+    battle.style.display="block";resultBox.textContent="Match started!";paintScore();
+    if(data&&data.question)showQuestion(data.question);
+    timer.textContent="Time: "+mpSeconds+"s";
+    clearInterval(mpTimer);mpTimer=setInterval(function(){mpSeconds--;timer.textContent="Time: "+mpSeconds+"s";if(mpSeconds<=0){clearInterval(mpTimer);if(mpSocket)mpSocket.emit("match-time-up",{roomCode:mpRoom});}},1000);
+  }
+  function showQuestion(data){
+    if(!data)return;mpAnswered=false;question.textContent=data.q||"Question";
+    opts.innerHTML="";
+    (data.o||[]).forEach(function(v,i){var b=h("button","opt",v);b.onclick=function(){
+      if(mpAnswered||mpState!=="playing")return;mpAnswered=true;
+      var correct=i===data.a;if(correct)mpMyScore+=10;
+      paintScore();mpSocket.emit("match-answer",{roomCode:mpRoom,questionId:data.id,correct:correct,score:mpMyScore});
+      Array.from(opts.children).forEach(function(x){x.disabled=true;});
+      resultBox.textContent=correct?"Correct! +10":"Answer submitted.";
+    };opts.appendChild(b);});
+  }
+  function finishMatch(data){
+    clearInterval(mpTimer);mpState="finished";
+    if(data&&typeof data.yourScore==="number")mpMyScore=data.yourScore;
+    var their=(data&&typeof data.opponentScore==="number")?data.opponentScore:mpOpponentScore;
+    resultBox.textContent=mpMyScore>their?"🏆 You win!":mpMyScore<their?"Opponent wins.":"It's a tie!";
+    question.textContent="Final score — You: "+mpMyScore+" | Opponent: "+their;
+  }
+  paintScore();
+}
+
+document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("cur",b.dataset.go===c)})}
+function today(){return new Date().toISOString().slice(0,10)}
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function seed(){var s=0,d=today();for(var i=0;i<d.length;i++)s=s*31+d.charCodeAt(i);return s}
+
+var soundOn=store("soundOn");if(soundOn===null)soundOn=true;
+function profile(){var p=store("profile")||{};return Object.assign({name:"Player",avatar:"🧠",xp:0,played:0,wins:0,streak:0,lastDaily:"",achievements:[],totalCorrect:0,totalAnswered:0,bestStreak:0},p)}
+function levelInfo(){var p=profile(),lv=Math.floor((p.xp||0)/100)+1;return{level:lv,xp:p.xp||0,into:(p.xp||0)%100}}
+function awardXP(k,score,acc){var p=profile(),hist=store("hist")||[];var gain=Math.max(10,Math.round(score/10)+Math.round(acc*20));p.xp=(p.xp||0)+gain;p.played=(p.played||0)+1;p.totalAnswered=(p.totalAnswered||0)+Math.max(1,Math.round(acc*10));p.totalCorrect=(p.totalCorrect||0)+Math.round(acc*10);var a=p.achievements||[];function unlock(id){if(!a.includes(id))a.push(id)}if(p.played>=1)unlock("first");if(acc>=.9)unlock("sharp");if(k==="daily")unlock("daily");if(p.played>=10)unlock("ten");if(p.xp>=500)unlock("xp500");if(p.xp>=1000)unlock("xp1000");if(k==="mem"&&score>=3000)unlock("memoryMaster");if(k==="math"&&score>=500)unlock("mathAce");if(hist.length>=4)unlock("variety");p.achievements=a;store("profile",p);return gain}
+function sfx(kind){if(!soundOn)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=window.__biaAudio||(window.__biaAudio=new C());if(c.state==="suspended")c.resume();var o=c.createOscillator(),g=c.createGain(),now=c.currentTime;o.connect(g);g.connect(c.destination);o.type="sine";o.frequency.setValueAtTime(kind==="good"?660:kind==="bad"?180:440,now);if(kind==="good")o.frequency.exponentialRampToValueAtTime(990,now+.12);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.075,now+.015);g.gain.exponentialRampToValueAtTime(.0001,now+.16);o.start(now);o.stop(now+.17)}catch(e){}}
+var AVATARS=["🧠","🚀","🦊","🐼","🐯","🐸","🤖","👾","🦉","🐙","🐬","⭐"];
+var ACHIEVEMENTS=[{id:"first",n:"First Steps",d:"Finish your first game",i:"🎮"},{id:"sharp",n:"Sharp Mind",d:"Reach 90% accuracy in a game",i:"🎯"},{id:"daily",n:"Daily Explorer",d:"Complete a Daily Challenge",i:"🌍"},{id:"ten",n:"Dedicated Player",d:"Finish 10 games",i:"🔥"},{id:"xp500",n:"Rising Star",d:"Earn 500 XP",i:"✨"},{id:"xp1000",n:"Brain Champion",d:"Earn 1,000 XP",i:"🏆"},{id:"memoryMaster",n:"Memory Master",d:"Score 3,000 in Memory Core",i:"🧩"},{id:"mathAce",n:"Math Ace",d:"Score 500 in Speed Math",i:"⚡"},{id:"variety",n:"All-Rounder",d:"Play at least four games",i:"🌈"}];
+function profilePage(){cgStop();clear();nav("profile");var p=profile(),lv=levelInfo();app.appendChild(h("h1","","Player Profile"));app.appendChild(h("p","mute","Your identity, achievements and training statistics."));var c=h("div","card"),head=h("div","profileline"),av=h("div","avatar",p.avatar||"🧠"),meta=h("div","profilemeta");meta.appendChild(h("b","",p.name||"Player"));meta.appendChild(h("small","","Level "+lv.level+" · "+lv.xp+" total XP"));head.appendChild(av);head.appendChild(meta);c.appendChild(head);c.appendChild(h("h2","","Edit player profile"));var name=h("input");name.type="text";name.maxLength=18;name.value=p.name||"Player";name.placeholder="Player name";name.setAttribute("aria-label","Player name");c.appendChild(name);c.appendChild(h("p","mute","Choose an avatar"));var avatars=h("div","opts");avatars.style.gridTemplateColumns="repeat(6,1fr)";var selected=p.avatar||"🧠";AVATARS.forEach(function(icon){var b=h("button","opt",icon);b.style.textAlign="center";b.style.padding="10px 2px";if(icon===selected)b.style.borderColor="var(--cyan)";b.onclick=function(){selected=icon;Array.from(avatars.children).forEach(function(x){x.style.borderColor=""});b.style.borderColor="var(--cyan)"};avatars.appendChild(b)});c.appendChild(avatars);var save=h("button","go","Save Profile");var saveMsg=h("p","mute","");saveMsg.setAttribute("role","status");save.onclick=function(){p.name=name.value.trim().slice(0,18)||"Player";p.avatar=selected;var result=store("profile",p);if(result){sfx("good");save.textContent="Saved ✓";saveMsg.textContent="Profile saved on this device. CrazyGames cloud sync will be used when the Data Module is enabled.";meta.querySelector("b").textContent=p.name;av.textContent=p.avatar;}else{saveMsg.textContent="Could not save profile. Check browser storage permissions and try again.";}};c.appendChild(save);c.appendChild(saveMsg);app.appendChild(c);
+var st=h("div","stats");[["Games Played",p.played||0],["Total XP",lv.xp],["Current Level",lv.level],["Achievements",(p.achievements||[]).length+" / "+ACHIEVEMENTS.length]].forEach(function(v){var d=h("div");d.appendChild(h("span","mute",v[0]));d.appendChild(h("b","",String(v[1])));st.appendChild(d)});app.appendChild(h("h2","","Achievements"));app.appendChild(st);ACHIEVEMENTS.forEach(function(a){var unlocked=(p.achievements||[]).includes(a.id),r=h("div","row");r.appendChild(h("span","",a.i));var txt=h("span","n");txt.appendChild(h("b","",a.n));txt.appendChild(h("small","mute",a.d));r.appendChild(txt);r.appendChild(h("span",unlocked?"pill":"mute",unlocked?"UNLOCKED":"LOCKED"));app.appendChild(r)});var privacy=h("p","mute","Profile name and avatar are saved on this device or in CrazyGames Data when available. Online public profiles will be connected in a later backend phase.");privacy.style.marginTop="16px";app.appendChild(privacy)}
+function settings(){cgStop();clear();nav("settings");app.appendChild(h("h1","","Settings"));app.appendChild(h("p","mute","Make Brain IQ Arena comfortable for your play style."));var c=h("div","card pop");var r=h("div","settingrow"),l=h("div");l.appendChild(h("b","","Sound effects"));l.appendChild(h("p","mute","Button and answer sounds"));var sw=h("button","switch"+(soundOn?" on":""),soundOn?"ON":"OFF");sw.onclick=function(){soundOn=!soundOn;store("soundOn",soundOn);sw.textContent=soundOn?"ON":"OFF";sw.className="switch"+(soundOn?" on":"");sfx("tap")};r.appendChild(l);r.appendChild(sw);c.appendChild(r);var r2=h("div","settingrow"),l2=h("div");l2.appendChild(h("b","","Reduced motion"));l2.appendChild(h("p","mute","Follows your device accessibility setting."));r2.appendChild(l2);r2.appendChild(h("span","pill","Auto"));c.appendChild(r2);var r3=h("div","settingrow"),l3=h("div");l3.appendChild(h("b","","Save status"));l3.appendChild(h("p","mute","Device save is always used; CrazyGames Cloud Save is added after SDK initialization when enabled."));r3.appendChild(l3);r3.appendChild(h("span","pill",saveStore()?"SDK":"LOCAL"));c.appendChild(r3);var reset=h("button","go alt","Reset local progress");reset.onclick=function(){if(confirm("Reset saved progress on this device? This cannot be undone.")){localStorage.removeItem("hist");localStorage.removeItem("profile");app.innerHTML="";settings()}};c.appendChild(h("p","mute","Reset removes local browser progress only; it does not delete a CrazyGames cloud backup."));c.appendChild(reset);app.appendChild(c)}
+function dailyMeta(){
+  var p=profile(),d=today(),hist=store("hist")||[],entry=null;
+  hist.forEach(function(x){if(x.g==="daily"&&x.day===d&&(!entry||x.s>entry.s))entry=x});
+  return {done:!!entry,best:entry?entry.s:0,streak:p.streak||0,last:p.lastDaily||""};
+}
+function home(){
+  cgStop();clear();nav("home");var p=profile(),lv=levelInfo(),dm=dailyMeta();
+  var hero=h("section","hero pop");hero.appendChild(h("div","eyebrow","Train • Think • Compete"));hero.appendChild(h("h1","","Brain IQ Arena"));hero.appendChild(h("p","","Challenge your logic, memory and speed. Build your skills one puzzle at a time."));
+  var pl=h("div","profileline"),av=h("div","avatar",p.avatar||"🧠"),meta=h("div","profilemeta");meta.appendChild(h("b","",(p.name||"Player")+" · Level "+lv.level));meta.appendChild(h("small","",lv.xp+" XP · "+lv.into+" / 100 to next level"));var xb=h("div","xpbar"),xi=h("i");xi.style.width=lv.into+"%";xb.appendChild(xi);meta.appendChild(xb);pl.appendChild(av);pl.appendChild(meta);pl.style.cursor="pointer";pl.setAttribute("role","button");pl.setAttribute("tabindex","0");pl.onclick=profilePage;pl.onkeydown=function(e){if(e.key==="Enter"||e.key===" ")profilePage()};hero.appendChild(pl);hero.appendChild(h("div","pill","✦ "+p.played+" games played"));app.appendChild(hero);
+  app.appendChild(h("h2","","Brain challenges"));["iq","mem","math"].forEach(function(k){app.appendChild(modeBtn(k))});
+  app.appendChild(h("h2","","Daily challenges"));
+  var dc=h("section","card pop");
+  dc.appendChild(h("div","eyebrow","TODAY'S BRAIN MISSION"));
+  dc.appendChild(h("h2","","Daily Challenge"));
+  dc.appendChild(h("p","mute",dm.done?"Today's challenge completed · Best score: "+dm.best:"Eight shared puzzles, refreshed every day."));
+  var ds=h("div","stats"),d1=h("div"),d2=h("div");
+  d1.appendChild(h("span","mute","Daily streak"));d1.appendChild(h("b","",String(dm.streak)+" days"));
+  d2.appendChild(h("span","mute","Today's status"));d2.appendChild(h("b","",dm.done?"Completed":"Not played"));
+  ds.appendChild(d1);ds.appendChild(d2);dc.appendChild(ds);
+  var db=h("button","go",dm.done?"Play again":"Start today's challenge");db.onclick=function(){start("daily")};dc.appendChild(db);
+  app.appendChild(dc);app.appendChild(modeBtn("mathon"));
+  var hint=h("p","mute");hint.style.fontSize=".78rem";hint.textContent="Phase 3 · Daily missions, streak tracking and leaderboard screens. Global rankings require CrazyGames Developer Portal setup.";app.appendChild(hint);
+}
+function modeBtn(k){
+  var g=GAMES[k],b=h("button","mode");
+  b.innerHTML='<span class="ic"></span><span><b></b><span class="s"></span></span><span class="tag"></span>';
+  b.querySelector(".ic").textContent=g.i;b.querySelector("b").textContent=g.n;b.querySelector(".s").textContent=g.s;
+  var t=b.querySelector(".tag");t.textContent=(k==="daily"||k==="mathon")?"DAILY":"PLAY";
+  b.onclick=function(){start(k)};return b;
+}
+function start(k){clear();nav("home");cgStart();if(k==="iq")quiz(k,shuf(Q,Math.random));else if(k==="daily")quiz(k,genDaily(rng(seed())));else if(k==="mem")memory();else if(k==="mathon")math(1);else math()}
+
+function genDaily(R){
+  var ri=function(a,b){return a+Math.floor(R()*(b-a+1))};
+  function mk(t,q,ans,e,f,alt){var s=[ans],g=0,fm=f||String;while(s.length<4&&g++<80){var d=alt?alt(ans):ans+ri(-6,6);if(d!==ans&&s.indexOf(d)<0)s.push(d)}var o=shuf(s,R);return{t:t,q:q,o:o.map(fm),a:o.indexOf(ans),e:e}}
+  var T=[
+  function(){var s=ri(2,30),d=ri(2,9),t=[];for(var i=0;i<5;i++)t.push(s+d*i);return mk("Number pattern",t.join(", ")+", ?",s+d*5,"Add "+d+" each time.")},
+  function(){var s=ri(2,4),r=ri(2,3),t=[],v=s;for(var i=0;i<4;i++){t.push(v);v*=r}return mk("Number pattern",t.join(", ")+", ?",v,"Multiply by "+r+" each time.",0,function(a){return a+ri(-3,3)*r})},
+  function(){var s=ri(1,9),g=ri(1,4),k=ri(1,3),t=[s],v=s,i;for(i=0;i<4;i++){v+=g+i*k;t.push(v)}return mk("Number pattern",t.join(", ")+", ?",v+g+4*k,"The gaps grow by "+k+" each time, so the next gap is "+(g+4*k)+".")},
+  function(){var s=ri(5,20),a=ri(3,7),b=ri(1,a-1),t=[s,s+a,s+a-b,s+2*a-b,s+2*a-2*b];return mk("Number pattern",t.join(", ")+", ?",s+3*a-2*b,"The pattern is +"+a+", then −"+b+", repeating.")},
+  function(){var s=ri(0,10),L=function(n){return String.fromCharCode(65+n)},t=[s,s+1,s+3,s+6,s+10].map(L);return mk("Letter pattern",t.join(", ")+", ?",s+15,"The gaps grow: +1, +2, +3, +4, then +5.",L,function(a){return Math.max(0,Math.min(25,a+ri(-3,3)))})},
+  function(){var m=ri(3,9),ns=[];while(ns.length<3){var x=m*ri(2,12);if(ns.indexOf(x)<0)ns.push(x)}var odd=m*ri(2,12)+ri(1,m-1),o=shuf(ns.concat([odd]),R);return{t:"Odd one out",q:"Which number does not belong?",o:o.map(String),a:o.indexOf(odd),e:"The others are multiples of "+m+"."}},
+  function(){var a=ri(2,5),b=ri(1,9),k=ri(6,10);return mk("Rule finder","If 1 → "+(a+b)+", 2 → "+(2*a+b)+" and 3 → "+(3*a+b)+", then "+k+" → ?",a*k+b,"The rule is n × "+a+" + "+b+".")},
+  function(){var B=ri(8,40),D=ri(10,60);return mk("Riddle","A pen and a notebook cost ₹"+(2*B+D)+" together. The pen costs ₹"+D+" more than the notebook. How much is the notebook?",B,"Notebook ₹"+B+", pen ₹"+(B+D)+".",function(n){return"₹"+n})},
+  function(){var k=ri(2,8),t=[];for(var i=0;i<4;i++)t.push((k+i)*(k+i));return mk("Number pattern",t.join(", ")+", ?",(k+4)*(k+4),"These are square numbers: "+(k+4)+" × "+(k+4)+".")}
+  ];
+  return shuf(T,R).slice(0,8).map(function(f){return f()});
+}
+function quiz(k,list){
+  var i=0,right=0,t0=Date.now();
+  function show(){
+    clear();var x=list[i],locked=false;
+    var top=h("div","top");top.appendChild(h("span","",GAMES[k].n));top.appendChild(h("span","","Question "+(i+1)+" of "+list.length));app.appendChild(top);
+    var c=h("div","card"),q=h("p","q");q.appendChild(h("small","",x.t));q.appendChild(document.createTextNode(x.q));c.appendChild(q);
+    var box=h("div","opts"),note=h("p","note"),nx=h("button","go",i===list.length-1?"See result":"Next question");nx.hidden=true;
+    x.o.forEach(function(t,j){var b=h("button","opt",t);b.onclick=function(){
+      if(locked)return;locked=true;var bs=box.children;for(var m=0;m<bs.length;m++)bs[m].disabled=true;bs[x.a].classList.add("right");
+      if(j===x.a){right++;sfx("good");note.textContent="Correct! "+x.e;note.style.color="var(--good)"}else{bs[j].classList.add("wrong");sfx("bad");note.textContent="Not quite. "+x.e;note.style.color="var(--bad)"}
+      nx.hidden=false;nx.focus()};box.appendChild(b)});
+    nx.onclick=function(){if(i===list.length-1){var secs=Math.round((Date.now()-t0)/1000);
+      if(k==="iq")result(k,Math.round(right/list.length*100),right/list.length,"Logic score",right+" of "+list.length+" right");
+      else result(k,right*100+Math.max(0,240-secs),right/list.length,"Daily score",right+" of "+list.length+" right in "+secs+"s")}else{i++;show()}};
+    c.appendChild(box);c.appendChild(note);c.appendChild(nx);app.appendChild(c);
+  }
+  show();
+}
+
+function memory(){
+  var level=1,lives=3,MAX=50;
+  function round(){
+    clear();var side=level<=10?3:level<=30?4:5,cells=side*side,n=Math.min(2+Math.ceil(level/2),Math.floor(cells*0.6)),seq=[];while(seq.length<n){var r=Math.floor(Math.random()*cells);if(seq.indexOf(r)<0)seq.push(r)}
+    var top=h("div","top");top.appendChild(h("span","","Level "+level+" / "+MAX));top.appendChild(h("span","","Lives "+"❤".repeat(lives)));app.appendChild(top);
+    var note=h("p","note","Watch the tiles…"),g=h("div","grid"),tiles=[],got=[],ready=false;
+    g.style.gridTemplateColumns="repeat("+side+",1fr)";for(var i=0;i<cells;i++){(function(i){var t=h("button","tile");t.setAttribute("aria-label","Tile "+(i+1));t.onclick=function(){
+      if(!ready||t.classList.contains("lit"))return;
+      if(seq.indexOf(i)<0){sfx("bad");ready=false;t.classList.add("bad");lives--;note.textContent="Wrong tile!";setTimeout(function(){lives>0?round():finish()},800)}
+      else{sfx("good");t.classList.add("lit");got.push(i);if(got.length===n){ready=false;note.textContent="Perfect!";level++;setTimeout(level>MAX?finish:round,700)}}};tiles.push(t);g.appendChild(t)})(i)}
+    app.appendChild(g);app.appendChild(note);
+    seq.forEach(function(s){tiles[s].classList.add("lit")});
+    setTimeout(function(){tiles.forEach(function(t){t.classList.remove("lit")});ready=true;note.textContent="Now tap the tiles you saw."},Math.max(600,1000+n*250-level*12));
+  }
+  function finish(){var done=level-1,miss=3-lives;result("mem",done*100,done+miss?done/(done+miss):0,"Memory score",level>MAX?"All 50 levels cleared! 🏆":"Reached level "+level+" of "+MAX)}
+  round();
+}
+
+function math(on){var R=on?rng(seed()+99):Math.random;
+  var left=45,right=0,tried=0,top=h("div","top"),sc=h("span","","Score 0"),cl=h("span","","45s"),bar=h("div","bar"),fill=h("i");
+  clear();top.appendChild(sc);top.appendChild(cl);bar.appendChild(fill);app.appendChild(top);app.appendChild(bar);
+  var c=h("div","card"),q=h("p","q"),box=h("div","opts");c.appendChild(q);c.appendChild(box);app.appendChild(c);
+  function next(){
+    var a=2+Math.floor(R()*18),b=2+Math.floor(R()*12),op=["+","−","×"][Math.floor(R()*3)];
+    var ans=op==="+"?a+b:op==="−"?a-b:a*b,set=[ans];
+    while(set.length<4){var d=ans+Math.floor(R()*13)-6;if(set.indexOf(d)<0)set.push(d)}
+    set=shuf(set,R);q.textContent=a+" "+op+" "+b+" = ?";box.innerHTML="";
+    set.forEach(function(v){var o=h("button","opt",String(v));o.onclick=function(){tried++;if(v===ans){right++;sfx("good")}else{sfx("bad")}sc.textContent="Score "+right*10;next()};box.appendChild(o)});
+  }
+  next();fill.style.transform="scaleX(1)";
+  setTimeout(function(){fill.style.transform="scaleX(0)"},30);
+  fill.style.transition="transform 45s linear";
+  tm=setInterval(function(){left--;cl.textContent=left+"s";if(left<=0){clearInterval(tm);result(on?"mathon":"math",right*10,tried?right/tried:0,"Math score",right+" correct of "+tried+" answered")}},1000);
+}
+
+function result(k,score,acc,label,detail){
+  cgStop();clear();nav("home");
+  var gained=awardXP(k,score,acc);var hist=store("hist")||[],best=0;hist.forEach(function(e){if(e.g===k&&e.s>best)best=e.s});
+  var isBest=score>best,record={g:k,s:score,a:Math.round(acc*100),t:Date.now()};
+  if(k==="daily"){
+    var p=profile(),d=today(),already=hist.some(function(e){return e.g==="daily"&&e.day===d});
+    record.day=d;
+    if(!already){
+      var prev=new Date();prev.setDate(prev.getDate()-1);
+      var prevKey=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0")+"-"+String(prev.getDate()).padStart(2,"0");
+      p.streak=(p.lastDaily===prevKey?(p.streak||0)+1:1);p.lastDaily=d;store("profile",p);
+    }
+  }
+  hist.push(record);store("hist",hist.slice(-100));
+  var c=h("div","card");c.appendChild(h("p","mute",GAMES[k].n+" · "+label));c.appendChild(h("div","big",String(score)));
+  c.appendChild(h("p","",isBest?"New personal best!":"Keep going, you can beat your best."));c.appendChild(h("span","pill","✦ +"+gained+" XP earned · Level "+levelInfo().level));
+  var st=h("div","stats"),d1=h("div"),d2=h("div");d1.appendChild(h("span","mute","Accuracy"));d1.appendChild(h("b","",Math.round(acc*100)+"%"));
+  d2.appendChild(h("span","mute","Best"));d2.appendChild(h("b","",String(Math.max(best,score))));st.appendChild(d1);st.appendChild(d2);c.appendChild(st);
+  c.appendChild(h("p","mute",detail));
+  var saveNote=h("p","mute","Your result is saved with CrazyGames Data when available; guests use local save.");c.appendChild(saveNote);
+  if(k==="daily"){
+    if(CG_LEADERBOARD_ENABLED){saveNote.textContent="Submitting your Daily Challenge score to the CrazyGames global leaderboard…";submitDailyGlobalScore(score).then(function(r){saveNote.textContent=r.ok?"Daily score submitted to the CrazyGames leaderboard.":"Global leaderboard is not available yet. Your score is saved locally/cloud."})}
+    else{saveNote.textContent="Daily global leaderboard needs your CrazyGames leaderboard to be enabled and its encryption key configured. Your score is saved."}
+  }
+  var again=h("button","go"+(GAMES[k].on?" alt":""),"Play again");again.onclick=function(){start(k)};
+  var hm=h("button","go alt","Home");hm.onclick=home;c.appendChild(again);c.appendChild(hm);app.appendChild(c);
+}
+
+function prog(){
+  cgStop();clear();nav("prog");app.appendChild(h("h1","","Your progress"));
+  var hist=store("hist")||[],p=profile(),lv=levelInfo();var summary=h("div","stats");[["Level",lv.level],["Total XP",lv.xp],["Games",p.played||0]].forEach(function(v){var d=h("div");d.appendChild(h("span","mute",v[0]));d.appendChild(h("b","",String(v[1])));summary.appendChild(d)});app.appendChild(summary);var totalAcc=hist.length?Math.round(hist.reduce(function(n,e){return n+(e.a||0)},0)/hist.length):0;var more=h("div","stats");[["Average Accuracy",totalAcc+"%"],["Best Score",hist.reduce(function(m,e){return Math.max(m,e.s||0)},0)],["Unlocked Badges",(p.achievements||[]).length]].forEach(function(v){var d=h("div");d.appendChild(h("span","mute",v[0]));d.appendChild(h("b","",String(v[1])));more.appendChild(d)});app.appendChild(more);
+  if(!hist.length){app.appendChild(h("p","mute","No games yet. Play a mode and your results show up here."));return}
+  var wrap=h("div","stats");wrap.style.flexWrap="wrap";
+  Object.keys(GAMES).forEach(function(k){var b=0,n=0;hist.forEach(function(e){if(e.g===k){n++;if(e.s>b)b=e.s}});
+    if(!n)return;var d=h("div");d.style.minWidth="45%";d.appendChild(h("span","mute",GAMES[k].n));d.appendChild(h("b","","Best "+b));d.appendChild(h("span","mute",n+" played"));wrap.appendChild(d)});
+  app.appendChild(wrap);app.appendChild(h("h2","","Recent games"));
+  hist.slice(-10).reverse().forEach(function(e){var r=h("div","row");r.appendChild(h("span","n",GAMES[e.g].n));r.appendChild(h("span","mute",e.a+"%"));r.appendChild(h("b","",String(e.s)));app.appendChild(r)});
+}
+
+function board(){
+  cgStop();clear();nav("board");
+  app.appendChild(h("h1","","Leaderboard"));
+  app.appendChild(h("p","mute","Local rankings are available now. CrazyGames global rankings activate only after the game is configured in the Developer Portal."));
+  var hist=store("hist")||[],daily=hist.filter(function(x){return x.g==="daily"}),all=hist.slice();
+  var tabs=h("div","stats"),allBtn=h("button","go","All scores"),dayBtn=h("button","go alt","Daily scores");
+  tabs.appendChild(allBtn);tabs.appendChild(dayBtn);app.appendChild(tabs);
+  var list=h("div");
+  function render(items){
+    list.innerHTML="";
+    items.sort(function(a,b){return b.s-a.s});
+    if(!items.length){list.appendChild(h("div","empty","No scores yet. Play a challenge to appear here."));return}
+    items.slice(0,20).forEach(function(v,i){
+      var r=h("div","row");r.appendChild(h("b","rk",String(i+1)));
+      r.appendChild(h("span","n",(GAMES[v.g]?GAMES[v.g].n:"Game")+" · "+new Date(v.t).toLocaleDateString()));
+      r.appendChild(h("b","",String(v.s)));list.appendChild(r);
+    });
+  }
+  allBtn.onclick=function(){allBtn.className="go";dayBtn.className="go alt";render(all.slice())};
+  dayBtn.onclick=function(){dayBtn.className="go";allBtn.className="go alt";render(daily.slice())};
+  app.appendChild(list);render(all.slice());
+  var status=h("p","note","Global leaderboard: "+(CG_LEADERBOARD_ENABLED?"SDK key configured; submission will be attempted for Daily Challenge.":"Not connected yet — add the CrazyGames leaderboard encryption key after enabling a leaderboard in the Developer Portal."));
+  app.appendChild(status);
+}
+
+// Phase 4 Multiplayer — real-time 1v1 room flow.
+// Configure this URL to your deployed Render Socket.IO server.
+var MULTIPLAYER_SERVER_URL = "https://brain-iq-arena-server-1.onrender.com";
+var mpSocket = null, mpRoom = "", mpRole = "", mpState = "idle";
+var mpQuestions = [
+  {q:"What is 7 × 8?",o:["54","56","64","58"],a:1},
+  {q:"Complete the pattern: 3, 6, 12, 24, ?",o:["36","42","48","52"],a:2},
+  {q:"Which is the odd one out?",o:["Triangle","Square","Circle","Cube"],a:3},
+  {q:"If 15 + 9 = 24, then 24 − 7 = ?",o:["15","16","17","18"],a:2},
+  {q:"How many sides does a hexagon have?",o:["5","6","7","8"],a:1}
+];
+var mpCurrent = 0, mpMyScore = 0, mpOpponentScore = 0, mpAnswered = false, mpTimer = null, mpSeconds = 30;
+
+function multiplayerPage(){
+  cgStop(); app.innerHTML="";
+  app.appendChild(h("div","eyebrow","ONLINE ARENA"));
+  app.appendChild(h("h1","","Live 1v1 Battle"));
+  app.appendChild(h("p","mute","Create a private room or join a friend using a room code."));
+  var status=h("p","mp-status","Not connected");
+  var card=h("section","mp-card");
+  card.appendChild(h("h2","","Private Room"));
+  var name=h("input","mp-input"); name.type="text"; name.placeholder="Player name"; name.maxLength=16; name.value=(profile().name||"Player");
+  card.appendChild(name);
+  var code=h("input","mp-input"); code.type="text"; code.placeholder="Room code (e.g. BRAIN123)"; code.maxLength=20; code.value="";
+  card.appendChild(code);
+  var actions=h("div","mp-actions");
+  var create=h("button","go","Create / Join Room");
+  var leave=h("button","go alt","Disconnect");
+  actions.appendChild(create); actions.appendChild(leave); card.appendChild(actions);
+  var msg=h("p","note","Both players should enter the same room code.");
+  var battle=h("section","mp-card"); battle.style.display="none";
+  var score=h("div","mp-score",""); battle.appendChild(score);
+  var timer=h("p","mute",""); battle.appendChild(timer);
+  var question=h("div","mp-question","Waiting for opponent…"); battle.appendChild(question);
+  var opts=h("div","opts"); battle.appendChild(opts);
+  var resultBox=h("div","note",""); battle.appendChild(resultBox);
+  app.appendChild(status); app.appendChild(card); app.appendChild(battle);
+
+  function paintScore(){score.textContent="You: "+mpMyScore+"   •   Opponent: "+mpOpponentScore;}
+  function connect(){
+    if(mpSocket && mpSocket.connected) return;
+    status.textContent="Connecting to game server…";
+    mpSocket=io(MULTIPLAYER_SERVER_URL,{transports:["websocket","polling"],timeout:15000});
+    mpSocket.on("connect",function(){status.textContent="Connected to Arena server";});
+    mpSocket.on("connect_error",function(e){status.textContent="Connection error: "+(e.message||"unknown");});
+    mpSocket.on("disconnect",function(){status.textContent="Disconnected from server";});
+    mpSocket.on("room-joined",function(data){
+      mpRoom=typeof data==="string"?data:(data.roomCode||"");
+      msg.textContent="Joined room "+mpRoom+". Waiting for another player…";
+    });
+    mpSocket.on("player-joined",function(){msg.textContent="Opponent joined! Host can start the match.";});
+    mpSocket.on("room-full",function(){msg.textContent="This room already has two players.";});
+    mpSocket.on("match-start",function(data){beginMatch(data);});
+    mpSocket.on("match-question",function(data){showQuestion(data);});
+    mpSocket.on("match-score",function(data){mpOpponentScore=data.opponentScore||0;paintScore();});
+    mpSocket.on("match-ended",function(data){finishMatch(data);});
+    mpSocket.on("opponent-left",function(){msg.textContent="Opponent disconnected.";});
+  }
+  create.onclick=function(){
+    var room=code.value.trim().toUpperCase();
+    if(!/^[A-Z0-9-]{3,20}$/.test(room)){msg.textContent="Use 3–20 letters, numbers or hyphens.";return;}
+    connect();
+    var wait=setInterval(function(){
+      if(mpSocket&&mpSocket.connected){clearInterval(wait);mpSocket.emit("join-room",room);mpRoom=room;}
+    },150);
+    setTimeout(function(){clearInterval(wait);},10000);
+    msg.textContent="Joining "+room+"…";
+  };
+  leave.onclick=function(){if(mpSocket){mpSocket.disconnect();mpSocket=null;}mpRoom="";status.textContent="Disconnected";msg.textContent="You left the room.";battle.style.display="none";};
+  function beginMatch(data){
+    mpState="playing";mpCurrent=0;mpMyScore=0;mpOpponentScore=0;mpSeconds=30;
+    battle.style.display="block";resultBox.textContent="Match started!";paintScore();
+    if(data&&data.question)showQuestion(data.question);
+    timer.textContent="Time: "+mpSeconds+"s";
+    clearInterval(mpTimer);mpTimer=setInterval(function(){mpSeconds--;timer.textContent="Time: "+mpSeconds+"s";if(mpSeconds<=0){clearInterval(mpTimer);if(mpSocket)mpSocket.emit("match-time-up",{roomCode:mpRoom});}},1000);
+  }
+  function showQuestion(data){
+    if(!data)return;mpAnswered=false;question.textContent=data.q||"Question";
+    opts.innerHTML="";
+    (data.o||[]).forEach(function(v,i){var b=h("button","opt",v);b.onclick=function(){
+      if(mpAnswered||mpState!=="playing")return;mpAnswered=true;
+      var correct=i===data.a;if(correct)mpMyScore+=10;
+      paintScore();mpSocket.emit("match-answer",{roomCode:mpRoom,questionId:data.id,correct:correct,score:mpMyScore});
+      Array.from(opts.children).forEach(function(x){x.disabled=true;});
+      resultBox.textContent=correct?"Correct! +10":"Answer submitted.";
+    };opts.appendChild(b);});
+  }
+  function finishMatch(data){
+    clearInterval(mpTimer);mpState="finished";
+    if(data&&typeof data.yourScore==="number")mpMyScore=data.yourScore;
+    var their=(data&&typeof data.opponentScore==="number")?data.opponentScore:mpOpponentScore;
+    resultBox.textContent=mpMyScore>their?"🏆 You win!":mpMyScore<their?"Opponent wins.":"It's a tie!";
+    question.textContent="Final score — You: "+mpMyScore+" | Opponent: "+their;
+  }
+  paintScore();
+}
+
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){({home:home,profile:profilePage,prog:prog,board:board,settings:settings,multi:multiplayerPage})[b.dataset.go]()}});
+home();
+</script>
+</body>
+</html>
