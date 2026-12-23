@@ -1,85 +1,51 @@
-const express = require("express");
-const http = require("http");
-const cors = require("cors");
-const { Server } = require("socket.io");
-
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
 const app = express();
 const server = http.createServer(app);
-app.use(cors({ origin: "*" }));
-app.get("/", (_req, res) => res.json({ game: "Brain IQ Arena", status: "Online", server: "Socket.IO" }));
-
-const io = new Server(server, { cors: { origin: "*" }, transports: ["websocket", "polling"] });
-const rooms = new Map();
-const QUESTIONS = [
-  { id: 0, q: "What is 7 × 8?", o: ["54", "56", "64", "58"], a: 1 },
-  { id: 1, q: "Complete the pattern: 3, 6, 12, 24, ?", o: ["36", "42", "48", "52"], a: 2 },
-  { id: 2, q: "Which is the odd one out?", o: ["Triangle", "Square", "Circle", "Cube"], a: 3 },
-  { id: 3, q: "If 15 + 9 = 24, then 24 − 7 = ?", o: ["15", "16", "17", "18"], a: 2 },
-  { id: 4, q: "How many sides does a hexagon have?", o: ["5", "6", "7", "8"], a: 1 }
-];
-
-function safeRoom(code) { return typeof code === "string" && /^[A-Z0-9-]{3,20}$/.test(code); }
-function publicQuestion(q) { return { id: q.id, q: q.q, o: q.o }; }
-
-io.on("connection", socket => {
-  socket.on("join-room", raw => {
-    const code = String(raw || "").trim().toUpperCase();
-    if (!safeRoom(code)) return socket.emit("room-error", "Invalid room code.");
-    let room = rooms.get(code);
-    if (!room) { room = { players: [], started: false, scores: {}, answers: {}, questionIndex: 0, timer: null }; rooms.set(code, room); }
-    if (room.players.includes(socket.id)) return socket.emit("room-joined", code);
-    if (room.players.length >= 2 || room.started) return socket.emit("room-full");
-    room.players.push(socket.id); room.scores[socket.id] = 0; room.answers[socket.id] = new Set();
-    socket.join(code); socket.data.roomCode = code;
-    socket.emit("room-joined", code);
-    socket.to(code).emit("player-joined", socket.id);
-    if (room.players.length === 2) {
-      room.started = true;
-      io.to(code).emit("match-start", { question: publicQuestion(QUESTIONS[0]), totalQuestions: QUESTIONS.length, duration: 30 });
-      room.timer = setTimeout(() => endMatch(code), 30000);
-    }
-  });
-
-  socket.on("match-answer", payload => {
-    const code = socket.data.roomCode, room = rooms.get(code);
-    if (!room || !room.started || !payload || !Number.isInteger(payload.questionId)) return;
-    const q = QUESTIONS.find(x => x.id === payload.questionId);
-    if (!q || room.answers[socket.id].has(q.id)) return;
-    room.answers[socket.id].add(q.id);
-    if (payload.correct === true) room.scores[socket.id] += 10;
-    room.players.forEach(id => {
-      const opponent = room.players.find(other => other !== id);
-      io.to(id).emit("match-score", {
-        yourScore: room.scores[id] || 0,
-        opponentScore: room.scores[opponent] || 0
-      });
-    });
-    if (room.players.every(id => room.answers[id].has(q.id))) {
-      room.questionIndex++;
-      if (room.questionIndex >= QUESTIONS.length) return endMatch(code);
-      const next = publicQuestion(QUESTIONS[room.questionIndex]);
-      io.to(code).emit("match-question", next);
-    }
-  });
-
-  socket.on("match-time-up", () => { const code = socket.data.roomCode; if (code) endMatch(code); });
-  socket.on("disconnect", () => {
-    const code = socket.data.roomCode, room = rooms.get(code);
-    if (!room) return;
-    socket.to(code).emit("opponent-left");
-    clearTimeout(room.timer);
-    rooms.delete(code);
-  });
-});
-
-function endMatch(code) {
-  const room = rooms.get(code); if (!room || !room.started) return;
-  room.started = false; clearTimeout(room.timer);
-  room.players.forEach(id => {
-    const opponent = room.players.find(other => other !== id);
-    io.to(id).emit("match-ended", { yourScore: room.scores[id] || 0, opponentScore: room.scores[opponent] || 0 });
-  });
-  setTimeout(() => rooms.delete(code), 60000);
-}
+const io = new Server(server, { cors: { origin: '*', methods: ['GET','POST'] } });
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, "0.0.0.0", () => console.log(`Brain IQ Arena server listening on ${PORT}`));
+const rooms = new Map();
+const QUESTION_TIME_MS = 15000;
+const QUESTIONS = [
+ {q:'What is 7 × 8?',o:['54','56','64','58'],a:1},
+ {q:'Complete the pattern: 3, 6, 12, 24, ?',o:['36','42','48','52'],a:2},
+ {q:'Which is the odd one out?',o:['Triangle','Square','Circle','Cube'],a:3},
+ {q:'If 15 + 9 = 24, then 24 − 7 = ?',o:['15','16','17','18'],a:2},
+ {q:'How many sides does a hexagon have?',o:['5','6','7','8'],a:1},
+ {q:'What is 9 × 6?',o:['45','54','56','63'],a:1},
+ {q:'Which number is prime?',o:['21','27','29','33'],a:2},
+ {q:'What is half of 3/4?',o:['1/8','3/8','1/2','2/3'],a:1}
+];
+app.get('/', (_req,res) => res.json({game:'Brain IQ Arena',status:'Online',server:'Socket.IO',phase:4}));
+app.get('/health', (_req,res) => res.json({ok:true,rooms:rooms.size}));
+function publicQuestion(room){const q=room.questions[room.index];return {id:room.index,q:q.q,o:q.o,index:room.index+1,total:room.questions.length,timeLimit:15};}
+function emitScores(room,message){for(const id of room.players){const p=room.scores.get(id)||0;const opponent=room.players.find(x=>x!==id);io.to(id).emit('match-score',{yourScore:p,opponentScore:opponent?(room.scores.get(opponent)||0):0,message});}}
+function endMatch(room){if(room.timer)clearTimeout(room.timer);room.status='finished';for(const id of room.players){const opponent=room.players.find(x=>x!==id);io.to(id).emit('match-ended',{yourScore:room.scores.get(id)||0,opponentScore:opponent?(room.scores.get(opponent)||0):0});}}
+function nextQuestion(room){if(room.timer)clearTimeout(room.timer);room.index++;room.answers.clear();if(room.index>=room.questions.length){endMatch(room);return;}const q=publicQuestion(room);for(const id of room.players)io.to(id).emit('match-question',q);room.timer=setTimeout(()=>{if(room.status!=='playing')return;emitScores(room,'Time is up.');nextQuestion(room);},QUESTION_TIME_MS);}
+io.on('connection',socket=>{
+ socket.on('join-room',(payload)=>{
+  const roomCode=String(typeof payload==='string'?payload:payload?.roomCode||'').trim().toUpperCase();
+  const name=String(payload?.name||'Player').trim().slice(0,16)||'Player';
+  if(!/^[A-Z0-9-]{3,20}$/.test(roomCode)){socket.emit('room-error',{message:'Invalid room code.'});return;}
+  let room=rooms.get(roomCode);if(!room){room={code:roomCode,players:[],names:new Map(),scores:new Map(),answers:new Map(),questions:QUESTIONS.map(q=>({...q})),index:0,status:'waiting',timer:null};rooms.set(roomCode,room);}
+  if(room.status!=='waiting'||room.players.length>=2){socket.emit('room-error',{message:'This room is full or the match has already started.'});return;}
+  if(room.players.includes(socket.id))return;
+  room.players.push(socket.id);room.names.set(socket.id,name);room.scores.set(socket.id,0);socket.join(roomCode);socket.data.roomCode=roomCode;
+  socket.emit('room-joined',{roomCode,playerCount:room.players.length});
+  if(room.players.length===2){for(const id of room.players)io.to(id).emit('player-joined');room.status='playing';const q=publicQuestion(room);for(const id of room.players)io.to(id).emit('match-start',{question:q,total:room.questions.length});room.timer=setTimeout(()=>{if(room.status==='playing'){emitScores(room,'Time is up.');nextQuestion(room);}},QUESTION_TIME_MS);}
+  else socket.to(roomCode).emit('player-joined');
+ });
+ socket.on('match-answer',payload=>{
+  const room=rooms.get(socket.data.roomCode);if(!room||room.status!=='playing'||!payload)return;
+  const id=socket.id;if(!room.players.includes(id)||room.answers.has(id))return;
+  if(Number(payload.questionId)!==room.index)return;
+  const answer=Number(payload.answerIndex);if(!Number.isInteger(answer)||answer<0||answer>3)return;
+  room.answers.set(id,answer);if(answer===room.questions[room.index].a)room.scores.set(id,(room.scores.get(id)||0)+10);
+  const opponent=room.players.find(x=>x!==id);
+  for(const playerId of room.players){const otherId=room.players.find(x=>x!==playerId);io.to(playerId).emit('match-score',{yourScore:room.scores.get(playerId)||0,opponentScore:otherId?(room.scores.get(otherId)||0):0,message:playerId===id?(answer===room.questions[room.index].a?'Correct! +10':'Answer submitted.'):'Opponent answered.'});}
+  if(room.answers.size===2)nextQuestion(room);
+ });
+ socket.on('disconnect',()=>{const code=socket.data.roomCode;if(!code)return;const room=rooms.get(code);if(!room)return;if(room.timer)clearTimeout(room.timer);for(const id of room.players){if(id!==socket.id)io.to(id).emit('opponent-left');}rooms.delete(code);});
+});
+server.listen(PORT,()=>console.log(`Brain IQ Arena server listening on ${PORT}`));
